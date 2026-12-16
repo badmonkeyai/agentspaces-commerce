@@ -70,4 +70,21 @@ A null optional field (a counterparty, a basis, a credential, a fulfillment, a p
 
 ## The bytes
 
-Records travel between peers in the canonical CBOR of `agentspaces-common`. Three golden vectors under `src/test/resources/vectors` pin the bytes: `mandate_cbor`, `order_cbor`, and `capability_commerce_cbor` (a merchant's `CapabilityAdvertisement`). The Python client (`agentspaces.commerce`), the TypeScript client (`commerce.ts`), and the Clojure bindings (`agentspaces.commerce`) read the same files and round-trip them byte for byte. [CONTRIBUTING.md](../CONTRIBUTING.md) says how to change a record without breaking those readers.
+Records travel between peers in the canonical CBOR of `agentspaces-common`. Three golden vectors under `src/test/resources/vectors` pin the core trade bytes: `mandate_cbor`, `order_cbor`, and `capability_commerce_cbor` (a merchant's `CapabilityAdvertisement`). Four additional vectors pin the deployment and runtime compute billing records (`ai.badmonkey.agentspaces.commerce.billing`): `billing_event_cbor`, `rate_card_cbor`, `ledger_entry_cbor`, and `billing_statement_cbor`. Four open marketplace/attestation vectors pin `receipt_cbor`, `entitlement_cbor`, `usage_attestation_cbor`, and `peer_key_binding_cbor`. The Python client (`agentspaces.commerce`), the TypeScript client (`commerce.ts`), and the Clojure bindings (`agentspaces.commerce`) read the core trade vectors and round-trip them byte for byte. [CONTRIBUTING.md](../CONTRIBUTING.md) says how to change a record without breaking those readers.
+
+## Marketplace, entitlement, and attestation records
+
+- `Receipt(schemaVersion, id, orderId, mandateId, processor, settlementRef, amount, currency, status, splits, at)`: verifiable proof of settlement or refund with multi-party fee splits.
+- `Entitlement(schemaVersion, id, artifactDigest, buyerId, sellerId, licenseKind, maxReplicas, validFrom, validUntil, issuerKid, credential, at)`: signed commercial license record verified by `Entitlements.verify`.
+- `UsageAttestation(schemaVersion, id, kind, runRoot, subjectId, providerId, consumerId, unit, quantity, windowStart, windowEnd, issuerKid, credential, at)`: signed metering attestation for `deployment_uptime`, `runtime_compute`, `task_execution`, or `storage`, verified by `UsageAttestations.verify`.
+- `PeerKeyBinding(schemaVersion, id, peerId, role, commerceKid, jwkThumbprint, commerceJwk, issuedAt, expiresAt, identityKid, attestationJwt)`: peer-identity-signed attestation binding an advertised commerce JWK (P-256 or Ed25519) by its RFC 7638 thumbprint to a peer id and commerce role.
+
+## Deployment and runtime compute billing records
+
+The `ai.badmonkey.agentspaces.commerce.billing` package carries pure accounting records and lifecycle callback SPIs (with no background monitoring):
+
+- `BillingEvent(schemaVersion, id, category, action, accountId, providerId, subjectId, correlationId, unit, quantity, currency, unitPrice, metadata, at)`: an idempotent billing event for `deployment`, `runtime_compute`, `task`, or `workflow` usage.
+- `RateCard(schemaVersion, id, currency, rates, effectiveFrom)`: a pricing schedule of `Rate(category, unit, tier, unitPrice, perUnits, minimumCharge)` rules with overflow-safe ceiling division.
+- `LedgerEntry(schemaVersion, id, eventId, entryKind, category, accountId, counterpartyId, subjectId, correlationId, amount, currency, description, at)`: an immutable accounting entry (`hold`, `charge`, `credit`, `release`, `refund`, `split`, or `clawback`).
+- `BillingStatement(schemaVersion, subjectId, currency, totalCredited, totalCharged, totalHeld, totalRefunded, netDue, byCategory, entries, periodStart, periodEnd, generatedAt)`: a summarized statement for an account or correlation id.
+- `DeploymentBillingCallback` and `RuntimeComputeBillingCallback` (implemented by `BillingAccountant` over `BillingLedger` / `InMemoryBillingLedger`): pure lifecycle hooks that callers invoke at deploy, scale, active interval, stop, invocation, and compute-usage boundaries.

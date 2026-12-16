@@ -2,7 +2,14 @@
 
 What changed in the commerce records, the verification of a mandate's credential chain, and the JOSE layer, newest first.
 
-## Unreleased: 0.6.0
+## Unreleased: 0.8.0
+
+- **Signed UsageAttestation and PeerKeyBinding records (2026-12-15).** Added canonical CBOR `UsageAttestation` (with `UsageAttestations.sign`/`verify` for verifiable proof-of-hosting/compute/task/storage metering) and `PeerKeyBinding` (with `PeerKeyBinding.issue`/`verify` binding advertised commerce JWKs by RFC 7638 thumbprint to an AgentSpaces peer identity and commerce role), pinned by `usage_attestation_cbor` and `peer_key_binding_cbor` golden vectors.
+- **Strict mandate verification, Ed25519/EdDSA JOSE support, and Receipt/Entitlement records (2026-12-15).** Added `Mandates.verifyStrict` with role-separated `TrustSet` and `VerificationOptions.STRICT` (requiring `exp` and checking `nbf`, binding `checkout_jwt` total/currency/expiry/counterparty to `Cart`, requiring `checkoutJwt` on closed payment mandates, requiring `kb+jwt` whenever `cnf.jwk` is present, enforcing open-mandate `max_amount`/`currency`/`allowed_merchants` bounds, and replay detection). Added native Java 21 Ed25519 (`EdDSA` / RFC 8037 OKP JWK / RFC 7638 thumbprint) support in `Jose`. Added canonical CBOR `Receipt` and `Entitlement` records with `Entitlements.issue`/`verify` and golden vectors (`receipt_cbor`, `entitlement_cbor`).
+- **Deployment and runtime compute billing callbacks and accounting (2026-12-15).** Added `ai.badmonkey.agentspaces.commerce.billing`: canonical CBOR records (`BillingEvent`, `RateCard`, `LedgerEntry`, `BillingStatement`) with golden vectors (`billing_event_cbor`, `rate_card_cbor`, `ledger_entry_cbor`, `billing_statement_cbor`), lifecycle callback SPIs (`DeploymentBillingCallback`, `RuntimeComputeBillingCallback`, `BillingListener`), and hold-aware, idempotent accounting with provider/platform splits and refund bounds (`BillingLedger`, `InMemoryBillingLedger`, `BillingAccountant`). Monitoring stays outside this module; callers report intervals and compute quantities through the callbacks.
+- **Overflow-safe cart totals (2026-12-15).** `Cart.Item.subtotal()` and `Cart.itemsTotal()` now use exact arithmetic (`Math.multiplyExact` / `Math.addExact`) with unchanged wire bytes.
+
+## 0.6.0 (released 2026-11-12)
 
 The first release of agentspaces-commerce on Maven Central, from its own repository. It builds on the AgentSpaces 0.6.0 core.
 

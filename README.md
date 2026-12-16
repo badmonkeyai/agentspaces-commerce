@@ -68,6 +68,7 @@ The first reader trusts both keys, so the chain verifies. The second reader trus
 - `Mandate`, `Order`, `Cart`, and `Basis`: the records of a group's `commerce` space. Golden CBOR vectors pin their bytes, and the Python, TypeScript, and Clojure clients read the same vectors.
 - `Mandates.verify`: a pure check of an AP2 credential chain: ES256 signatures under trusted key ids, the AP2 type, the expiry, the checkout hash, the payment amount, and the key binding.
 - `Jose`: compact ES256 JWTs, base64url, SHA-256 digests, and P-256 keys as JWKs, over Nimbus JOSE + JWT.
+- `ai.badmonkey.agentspaces.commerce.billing`: deployment and runtime compute billing callbacks and accounting (no monitoring): canonical CBOR records (`BillingEvent`, `RateCard`, `LedgerEntry`, `BillingStatement`), lifecycle callback SPIs (`DeploymentBillingCallback`, `RuntimeComputeBillingCallback`, `BillingListener`), and hold-aware, idempotent accounting (`BillingLedger`, `InMemoryBillingLedger`, `BillingAccountant`).
 - Java 21; it depends on `agentspaces-api`, Jackson, and Nimbus JOSE + JWT, and on no framework. The reserved names live in the core's `Reserved`.
 
 ## Add it to your build

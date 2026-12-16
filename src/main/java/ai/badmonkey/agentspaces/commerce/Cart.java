@@ -41,7 +41,7 @@ public record Cart(List<Item> items, long total, String currency) {
         }
 
         public long subtotal() {
-            return quantity * unitPrice;
+            return Math.multiplyExact(quantity, unitPrice);
         }
     }
 
@@ -54,13 +54,17 @@ public record Cart(List<Item> items, long total, String currency) {
             throw new IllegalArgumentException("a cart's total is not negative");
         }
         Objects.requireNonNull(currency, "currency");
-        if (currency.length() != 3) {
-            throw new IllegalArgumentException("the currency is an ISO 4217 code: " + currency);
+        if (currency.length() != 3 || !currency.chars().allMatch(c -> c >= 'A' && c <= 'Z')) {
+            throw new IllegalArgumentException("the currency is an uppercase 3-letter ISO 4217 code: " + currency);
         }
     }
 
     /** The items' subtotals summed, for a check against {@code total}. */
     public long itemsTotal() {
-        return items.stream().mapToLong(Item::subtotal).sum();
+        long sum = 0L;
+        for (Item item : items) {
+            sum = Math.addExact(sum, item.subtotal());
+        }
+        return sum;
     }
 }

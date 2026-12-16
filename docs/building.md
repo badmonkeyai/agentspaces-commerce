@@ -3,13 +3,13 @@
 Written for: contributors who build this repository.
 
 ```bash
-mvn -B -ntp verify                                       # the records, the vectors, the JOSE layer, and the mandate checks: 7 tests
+mvn -B -ntp verify                                       # records, vectors, JOSE, mandates, attestations, and billing suites
 mvn -B -ntp verify -Pcentral-publish -Dgpg.skip=true     # plus the sources and javadoc jars, unsigned, as CI runs it
 mvn -q clean install                                     # into the local repository, for a project that builds on it
 node tools/docs-lint.mjs .                               # the README's shape and this folder's index
 ```
 
-Java 21 and Maven. The AgentSpaces 0.6.0 artifacts (the `agentspaces-dependencies` BOM, `agentspaces-api`, and `agentspaces-common` for the tests) resolve from Maven Central. The tests make fresh P-256 keys and need no network.
+Java 21 and Maven. The AgentSpaces 0.8.0 artifacts (the `agentspaces-dependencies` BOM, `agentspaces-api`, and `agentspaces-common` for the tests) resolve from Maven Central or local install. The tests make fresh P-256 and Ed25519 keys and need no network.
 
 ## What the tests pin
 

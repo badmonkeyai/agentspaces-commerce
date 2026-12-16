@@ -25,11 +25,10 @@
   <packaging>jar</packaging>
   <name>AgentSpaces Commerce</name>
   <description>
-    The commerce records an agent in any fleet reads and verifies: a Mandate (an AP2 Checkout or Payment Mandate
-    carried as an entry, with its cart, its counterparty, its basis, and the credential as issued) and an Order
-    (the UCP order a mandate led to), with a pure verification of an AP2 credential chain (ES256 JWTs, the
-    checkout hash binding) that reads no policy and calls no network. Plain Java over the AgentSpaces API; golden
-    CBOR vectors pin the bytes.
+    The commerce records and pure cryptographic/accounting primitives an agent in any fleet reads and verifies:
+    Mandate (AP2 Checkout/Payment), Order (UCP), Receipt, Entitlement, UsageAttestation, PeerKeyBinding, ES256 and
+    EdDSA (Ed25519 / OKP JWK) verification, and deployment/runtime compute billing callback SPIs and reference
+    accounting ledger. Plain Java over the AgentSpaces API; golden CBOR vectors pin the bytes.
   </description>
 
   <url>https://github.com/badmonkeyai/agentspaces-commerce</url>
