@@ -9,7 +9,7 @@ One plain Java program plays three parts here. A merchant signs a UCP checkout. 
 **1. Add the dependency.** The project is `shop:checkout:1.0.0` on Java 21, with the Maven exec plugin set to run `shop.Checkout`. It needs this library alone, which brings `agentspaces-api`, Jackson, and Nimbus JOSE + JWT with it:
 
 ```xml
-<dependency><groupId>ai.badmonkey.agentspaces</groupId><artifactId>agentspaces-commerce</artifactId><version>0.6.0</version></dependency>
+<dependency><groupId>ai.badmonkey.agentspaces</groupId><artifactId>agentspaces-commerce</artifactId><version>0.8.0</version></dependency>
 ```
 
 **2. Write the program.** The listing leaves out the package and import lines.
@@ -73,7 +73,7 @@ The first reader trusts both keys, so the chain verifies. The second reader trus
 
 ## Add it to your build
 
-The library is on Maven Central as `ai.badmonkey.agentspaces:agentspaces-commerce:0.6.0`. Maven:
+The library is on Maven Central as `ai.badmonkey.agentspaces:agentspaces-commerce:0.8.0`. Maven:
 
 ```xml
 <dependency>
@@ -86,7 +86,7 @@ The library is on Maven Central as `ai.badmonkey.agentspaces:agentspaces-commerc
 Gradle (Kotlin DSL):
 
 ```kotlin
-implementation("ai.badmonkey.agentspaces:agentspaces-commerce:0.6.0")
+implementation("ai.badmonkey.agentspaces:agentspaces-commerce:0.8.0")
 ```
 
 The library releases from its own repository, so it carries its version even beside the `agentspaces-dependencies` BOM. [Records](docs/records.md) describes every record and the reserved names, [Verification](docs/verification.md) describes what the check covers, and [Building](docs/building.md) builds from a clone.
