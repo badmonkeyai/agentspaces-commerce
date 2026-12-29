@@ -74,17 +74,37 @@ Records travel between peers in the canonical CBOR of `agentspaces-common`. Thre
 
 ## Marketplace, entitlement, and attestation records
 
-- `Receipt(schemaVersion, id, orderId, mandateId, processor, settlementRef, amount, currency, status, splits, at)`: verifiable proof of settlement or refund with multi-party fee splits.
-- `Entitlement(schemaVersion, id, artifactDigest, buyerId, sellerId, licenseKind, maxReplicas, validFrom, validUntil, issuerKid, credential, at)`: signed commercial license record verified by `Entitlements.verify`.
-- `UsageAttestation(schemaVersion, id, kind, runRoot, subjectId, providerId, consumerId, unit, quantity, windowStart, windowEnd, issuerKid, credential, at)`: signed metering attestation for `deployment_uptime`, `runtime_compute`, `task_execution`, or `storage`, verified by `UsageAttestations.verify`.
-- `PeerKeyBinding(schemaVersion, id, peerId, role, commerceKid, jwkThumbprint, commerceJwk, issuedAt, expiresAt, identityKid, attestationJwt)`: peer-identity-signed attestation binding an advertised commerce JWK (P-256 or Ed25519) by its RFC 7638 thumbprint to a peer id and commerce role.
+These records carry what happens after an order: the money moving, the right to run what was bought, the use that was metered, and the key a peer trades with. A seller who sells a model as a two-replica rental, for example, signs an `Entitlement` with `licenseKind` `rental` and `maxReplicas` 2, and a reader checks the signature, the parties, the replica cap and the window with `Entitlements.verify`.
+
+| Record | What it is for |
+|---|---|
+| `Receipt` | Proof that an order settled or was refunded, with each party's share of the fee. `status` is `settled`, `refunded`, `partially_refunded` or `failed` (`Receipt.STATUSES`). |
+| `Entitlement` | A signed licence to run an artifact, named by its digest. `licenseKind` is `perpetual`, `rental`, `seat` or `open_source` (`Entitlement.LICENSE_KINDS`). |
+| `UsageAttestation` | A provider's signed statement of how much a consumer used in a window. `kind` is `deployment_uptime`, `runtime_compute`, `task_execution` or `storage` (`UsageAttestation.KINDS`). |
+| `PeerKeyBinding` | A peer's signed statement that a commerce key is its own, so a reader can trust that key for mandates. |
+
+The fields:
+
+- `Receipt(schemaVersion, id, orderId, mandateId, processor, settlementRef, amount, currency, status, splits, at)`.
+- `Entitlement(schemaVersion, id, artifactDigest, buyerId, sellerId, licenseKind, maxReplicas, validFrom, validUntil, issuerKid, credential, at)`.
+- `UsageAttestation(schemaVersion, id, kind, runRoot, subjectId, providerId, consumerId, unit, quantity, windowStart, windowEnd, issuerKid, credential, at)`.
+- `PeerKeyBinding(schemaVersion, id, peerId, role, commerceKid, jwkThumbprint, commerceJwk, issuedAt, expiresAt, identityKid, attestationJwt)`. It binds a P-256 or Ed25519 commerce JWK by its RFC 7638 thumbprint to a peer id and a commerce role.
 
 ## Deployment and runtime compute billing records
 
-The `ai.badmonkey.agentspaces.commerce.billing` package carries pure accounting records and lifecycle callback SPIs (with no background monitoring):
+The `ai.badmonkey.agentspaces.commerce.billing` package bills a deployment and the compute it runs. A host calls its callbacks at each step of a deployment's life, and the accountant prices each step with a rate card and writes it to a ledger. It runs no background work: nothing is billed unless the host calls. For example, a host that is asked to deploy calls `onDeployRequested` with a reserve of 500 minor units (5 euros in `EUR`); the accountant places a `hold` on the account, or refuses the deploy when the account cannot cover it. When the deployment stops, `onDeploymentStopped` charges the time it ran against the hold and releases the rest.
 
-- `BillingEvent(schemaVersion, id, category, action, accountId, providerId, subjectId, correlationId, unit, quantity, currency, unitPrice, metadata, at)`: an idempotent billing event for `deployment`, `runtime_compute`, `task`, or `workflow` usage.
-- `RateCard(schemaVersion, id, currency, rates, effectiveFrom)`: a pricing schedule of `Rate(category, unit, tier, unitPrice, perUnits, minimumCharge)` rules with overflow-safe ceiling division.
-- `LedgerEntry(schemaVersion, id, eventId, entryKind, category, accountId, counterpartyId, subjectId, correlationId, amount, currency, description, at)`: an immutable accounting entry (`hold`, `charge`, `credit`, `release`, `refund`, `split`, or `clawback`).
-- `BillingStatement(schemaVersion, subjectId, currency, totalCredited, totalCharged, totalHeld, totalRefunded, netDue, byCategory, entries, periodStart, periodEnd, generatedAt)`: a summarized statement for an account or correlation id.
-- `DeploymentBillingCallback` and `RuntimeComputeBillingCallback` (implemented by `BillingAccountant` over `BillingLedger` / `InMemoryBillingLedger`): pure lifecycle hooks that callers invoke at deploy, scale, active interval, stop, invocation, and compute-usage boundaries.
+| Record or type | What it is for |
+|---|---|
+| `BillingEvent` | One billable step, such as a deploy, a scale, an invocation or a stretch of compute. An event id is charged once, however often it arrives. |
+| `RateCard` | The prices: each `Rate(category, unit, tier, unitPrice, perUnits, minimumCharge)` prices one unit, such as `replica_hour` or `token`, and rounds up without overflow. |
+| `LedgerEntry` | One line of the account's history: a `hold`, `charge`, `credit`, `release`, `refund`, `split` or `clawback`. Entries never change once written. |
+| `BillingStatement` | The totals for an account or a correlation id over a period: credited, charged, held, refunded and due, by category. |
+| `DeploymentBillingCallback`, `RuntimeComputeBillingCallback` | The calls a host makes at deploy, scale, an active interval, stop, an invocation, and compute use. `BillingAccountant` implements both over a `BillingLedger`, and `InMemoryBillingLedger` is the ledger for a single process and for tests. |
+
+The fields:
+
+- `BillingEvent(schemaVersion, id, category, action, accountId, providerId, subjectId, correlationId, unit, quantity, currency, unitPrice, metadata, at)`, where `category` is `deployment`, `runtime_compute`, `task` or `workflow`.
+- `RateCard(schemaVersion, id, currency, rates, effectiveFrom)`.
+- `LedgerEntry(schemaVersion, id, eventId, entryKind, category, accountId, counterpartyId, subjectId, correlationId, amount, currency, description, at)`.
+- `BillingStatement(schemaVersion, subjectId, currency, totalCredited, totalCharged, totalHeld, totalRefunded, netDue, byCategory, entries, periodStart, periodEnd, generatedAt)`.

@@ -25,9 +25,13 @@ The check stops at the first failure and names it in `reason`. On success, `reas
 
 ## Entitlements, usage attestations, and peer key bindings
 
-- `Entitlements.verify` / `Entitlements.verifyJwt`: verifies `typ == "entitlement+jwt"`, trusted issuer `kid`, ES256/EdDSA signature, `vct`, buyer/seller/artifact digest bindings, `max_replicas`, and `nbf`/`exp` window.
-- `UsageAttestations.verify` / `UsageAttestations.verifyScoped`: verifies `typ == "usage-attestation+jwt"`, provider-scoped trust (strict `subject#version` fragment or per-provider `Map<String, Map<String, PublicKey>>`), `vct`, metered quantities, and time window.
-- `PeerKeyBinding.verify` / `PeerKeyBinding.verifyScoped`: verifies `typ == "peer-key-binding+jwt"`, peer-scoped identity trust, expiry, and RFC 7638 JWK thumbprint binding before admitting an advertised commerce key into `Mandates.TrustSet`.
+Each of the other signed records has its own check, which works like `Mandates.verify`: it takes the JWT and the keys the reader trusts, and returns a verdict that names the reason when it refuses. A buyer's runtime, for example, checks an `Entitlement` before it runs a bought artifact, and a reader checks a `PeerKeyBinding` before it trusts a new merchant key for mandates.
+
+| Check | What it accepts |
+|---|---|
+| `Entitlements.verify`, `Entitlements.verifyJwt` | A JWT of type `entitlement+jwt`, signed with ES256 or EdDSA by a trusted issuer `kid`, whose `vct`, buyer, seller and artifact digest match the record, with `max_replicas` and a `nbf` to `exp` window that holds now. |
+| `UsageAttestations.verify`, `UsageAttestations.verifyScoped` | A JWT of type `usage-attestation+jwt` from a provider the reader trusts for that subject, with its `vct`, the metered quantities and the time window. `verifyScoped` trusts keys per provider, as a strict `subject#version` fragment or a `Map<String, Map<String, PublicKey>>`. |
+| `PeerKeyBinding.verify`, `PeerKeyBinding.verifyScoped` | A JWT of type `peer-key-binding+jwt` signed by the peer's identity key, not expired, whose RFC 7638 thumbprint matches the commerce JWK it binds. Only then does the key join `Mandates.TrustSet`. |
 
 ## Jose
 

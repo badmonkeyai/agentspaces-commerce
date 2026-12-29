@@ -1,6 +1,6 @@
 # agentspaces-commerce
 
-**Open commerce records for AgentSpaces agents**, from Bad Monkey AI. A group that trades keeps its mandates and orders in the reserved `commerce` space. A `Mandate` carries an Agent Payments Protocol (AP2) Checkout or Payment Mandate, an `Order` carries the Universal Commerce Protocol (UCP) order it led to, and `Mandates.verify` checks a mandate's credential chain with no policy and no network. It is for Java developers whose agents sell, shop, or pay, and for anyone who reads and verifies another party's mandates.
+**Open commerce records for AgentSpaces agents.** AgentSpaces is Bad Monkey AI's open-source peer-to-peer coordination framework for AI agents and services, and this library adds the records its agents need to sell, shop, and pay. A group that trades keeps its mandates and orders in the reserved `commerce` space. A `Mandate` carries an Agent Payments Protocol (AP2) Checkout or Payment Mandate, an `Order` carries the Universal Commerce Protocol (UCP) order it led to, and `Mandates.verify` checks a mandate's credential chain with no policy and no network. It is for Java developers whose agents sell, shop, or pay, and for anyone who reads and verifies another party's mandates.
 
 ## Quick start: sign a mandate and verify it
 
@@ -68,22 +68,12 @@ The first reader trusts both keys, so the chain verifies. The second reader trus
 - `Mandate`, `Order`, `Cart`, and `Basis`: the records of a group's `commerce` space. Golden CBOR vectors pin their bytes, and the Python, TypeScript, and Clojure clients read the same vectors.
 - `Mandates.verify`: a pure check of an AP2 credential chain: ES256 signatures under trusted key ids, the AP2 type, the expiry, the checkout hash, the payment amount, and the key binding.
 - `Jose`: compact ES256 JWTs, base64url, SHA-256 digests, and P-256 keys as JWKs, over Nimbus JOSE + JWT.
-- `ai.badmonkey.agentspaces.commerce.billing`: deployment and runtime compute billing callbacks and accounting (no monitoring): canonical CBOR records (`BillingEvent`, `RateCard`, `LedgerEntry`, `BillingStatement`), lifecycle callback SPIs (`DeploymentBillingCallback`, `RuntimeComputeBillingCallback`, `BillingListener`), and hold-aware, idempotent accounting (`BillingLedger`, `InMemoryBillingLedger`, `BillingAccountant`).
+- `ai.badmonkey.agentspaces.commerce.billing`: the records and callbacks that bill a deployment and the compute it runs, and a ledger that holds, charges and refunds each event once ([Records](docs/records.md#deployment-and-runtime-compute-billing-records)).
 - Java 21; it depends on `agentspaces-api`, Jackson, and Nimbus JOSE + JWT, and on no framework. The reserved names live in the core's `Reserved`.
 
 ## Add it to your build
 
-The library is on Maven Central as `ai.badmonkey.agentspaces:agentspaces-commerce:0.8.0`. Maven:
-
-```xml
-<dependency>
-  <groupId>ai.badmonkey.agentspaces</groupId>
-  <artifactId>agentspaces-commerce</artifactId>
-  <version>0.6.0</version>
-</dependency>
-```
-
-Gradle (Kotlin DSL):
+The library is on Maven Central as `ai.badmonkey.agentspaces:agentspaces-commerce:0.8.0`; step 1 of the [quick start](#quick-start-sign-a-mandate-and-verify-it) has the Maven block. Gradle (Kotlin DSL):
 
 ```kotlin
 implementation("ai.badmonkey.agentspaces:agentspaces-commerce:0.8.0")
@@ -93,11 +83,12 @@ The library releases from its own repository, so it carries its version even bes
 
 ## Where to read next
 
-1. **[The AgentSpaces developer guide](https://www.badmonkey.ai/agentspaces/developer-guide.html)**: groups, spaces, leases, capabilities, and the hosts that give an agent its `Space`.
+1. **[The AgentSpaces developer guide](https://badmonkey.ai/agentspaces/developer-guide.html)**: groups, spaces, leases, capabilities, and the hosts that give an agent its `Space`.
 2. **[The AgentSpaces specification](https://github.com/badmonkeyai/agentspaces-spec/blob/main/SPEC.md)**: the `commerce` space (§7.6) and the `aspace:cap/commerce` capability (§8).
 3. **[AP2](https://ap2-protocol.org) and [UCP](https://ucp.dev)**: the mandates and the checkout these records carry.
 4. **[The tests](src/test/java/ai/badmonkey/agentspaces/commerce/MandatesTest.java)**: a full chain with a key binding and a payment mandate, and each way a chain breaks.
-5. **[The documents](docs/README.md)**: everything this README leaves out, one topic per document, each with the reader it is written for.
+5. **[The AgentSpaces packages map](https://badmonkey.ai/agentspaces/packages.html)**: every open package on one page, by layer and language, with its guides and repository.
+6. **[The documents](docs/README.md)**: one topic per document.
 
 ## License
 
